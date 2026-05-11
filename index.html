@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Atelier — 画像生成AIプロンプト管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark">◆</span>
+    <h1 class="brand-name">Prompt <em>Atelier</em></h1>
+  </div>
+  <div class="header-meta">
+    <span class="current-item" id="currentItemDisplay">未選択</span>
+    <button class="icon-btn" id="settingsBtn" title="設定" aria-label="設定">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- 左ペイン -->
+  <aside class="pane pane-left">
+    <div class="library-tabs" role="tablist">
+      <button class="lib-tab active" data-lib="main" role="tab">メイン</button>
+      <button class="lib-tab" data-lib="character" role="tab">キャラ</button>
+      <button class="lib-tab" data-lib="state" role="tab">状態</button>
+    </div>
+
+    <div class="pane-toolbar">
+      <button class="mini-btn" id="newFolderBtn" title="フォルダ作成">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        フォルダ
+      </button>
+      <span class="tree-info" id="treeInfo">0 件</span>
+    </div>
+
+    <div class="tree-container" id="treeContainer">
+      <!-- ツリーがここに描画される -->
+    </div>
+  </aside>
+
+  <!-- 中央ペイン -->
+  <section class="pane pane-center">
+
+    <div class="editor-block" data-lib="main">
+      <div class="editor-header">
+        <div class="editor-label">
+          <span class="label-tag main">M</span>
+          <h2>メイン</h2>
+          <span class="label-sub">全体の基本プロンプト</span>
+        </div>
+        <span class="char-count" data-counter="main">0</span>
+      </div>
+      <textarea class="prompt-editor" data-lib="main" placeholder="masterpiece, best quality, highly detailed..."></textarea>
+    </div>
+
+    <div class="editor-block" data-lib="character">
+      <div class="editor-header">
+        <div class="editor-label">
+          <span class="label-tag character">C</span>
+          <h2>キャラ</h2>
+          <span class="label-sub">キャラクター固有プロンプト</span>
+        </div>
+        <span class="char-count" data-counter="character">0</span>
+      </div>
+      <textarea class="prompt-editor" data-lib="character" placeholder="1girl, long hair, blue eyes..."></textarea>
+    </div>
+
+    <div class="editor-block" data-lib="state">
+      <div class="editor-header">
+        <div class="editor-label">
+          <span class="label-tag state">S</span>
+          <h2>キャラの状態</h2>
+          <span class="label-sub">表情・ポーズ・服装・状況</span>
+        </div>
+        <span class="char-count" data-counter="state">0</span>
+      </div>
+      <textarea class="prompt-editor" data-lib="state" placeholder="smile, looking at viewer, standing..."></textarea>
+    </div>
+
+  </section>
+
+  <!-- 右ペイン -->
+  <aside class="pane pane-right">
+
+    <div class="section">
+      <h3 class="section-title">コピー対象</h3>
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <input type="checkbox" id="copy-main" checked>
+          <span class="toggle-visual"></span>
+          <span class="toggle-label"><span class="label-tag main">M</span>メイン</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="copy-character" checked>
+          <span class="toggle-visual"></span>
+          <span class="toggle-label"><span class="label-tag character">C</span>キャラ</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="copy-state" checked>
+          <span class="toggle-visual"></span>
+          <span class="toggle-label"><span class="label-tag state">S</span>状態</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">コピー設定</h3>
+      <label class="toggle-row compact">
+        <input type="checkbox" id="appendComma">
+        <span class="toggle-visual"></span>
+        <span class="toggle-label">末尾に <code>,</code> を付ける</span>
+      </label>
+    </div>
+
+    <button class="copy-btn" id="copyBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>コピー</span>
+    </button>
+
+    <div class="section">
+      <h3 class="section-title">保存操作</h3>
+      <div class="btn-grid">
+        <button class="op-btn" id="saveNewBtn">新規保存</button>
+        <button class="op-btn primary" id="saveOverwriteBtn">上書き保存</button>
+        <button class="op-btn danger" id="deleteBtn">削除</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">データ</h3>
+      <div class="btn-grid">
+        <button class="op-btn" id="importBtn">インポート</button>
+        <button class="op-btn" id="exportBtn">エクスポート</button>
+      </div>
+      <input type="file" id="importFile" accept=".txt" hidden>
+    </div>
+
+  </aside>
+</main>
+
+<!-- トースト通知 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- モーダル: 確認ダイアログ -->
+<div class="modal-overlay" id="confirmModal" hidden>
+  <div class="modal">
+    <h3 class="modal-title" id="confirmTitle">確認</h3>
+    <p class="modal-message" id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="op-btn" id="confirmCancel">キャンセル</button>
+      <button class="op-btn primary" id="confirmOk">はい</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル: 名前入力 -->
+<div class="modal-overlay" id="promptModal" hidden>
+  <div class="modal">
+    <h3 class="modal-title" id="promptTitle">入力</h3>
+    <p class="modal-message" id="promptMessage"></p>
+    <input type="text" class="modal-input" id="promptInput" placeholder="">
+    <div class="modal-field" id="promptFolderField" hidden>
+      <label class="modal-label">保存先フォルダ</label>
+      <select class="modal-select" id="promptFolderSelect"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="op-btn" id="promptCancel">キャンセル</button>
+      <button class="op-btn primary" id="promptOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル: 設定 -->
+<div class="modal-overlay" id="settingsModal" hidden>
+  <div class="modal">
+    <h3 class="modal-title">設定</h3>
+    <div class="settings-list">
+      <label class="toggle-row">
+        <input type="checkbox" id="setting-confirmOnDelete">
+        <span class="toggle-visual"></span>
+        <span class="toggle-label">削除確認ダイアログを表示する</span>
+      </label>
+    </div>
+    <div class="settings-info">
+      <p>データはブラウザ内に保存されています。<br>バックアップにはエクスポート機能をご利用ください。</p>
+    </div>
+    <div class="modal-actions">
+      <button class="op-btn primary" id="settingsClose">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="importExport.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
